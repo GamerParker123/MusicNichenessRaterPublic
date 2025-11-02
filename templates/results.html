@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* Center playlists on results page only */
+.playlist-grid {
+    display: flex;           /* use flex to center */
+    flex-wrap: wrap;         /* wrap to next line if needed */
+    gap: 1rem;               /* spacing between playlists */
+    justify-content: center; /* center the whole grid */
+    margin: 1rem auto;       /* top/bottom spacing, horizontal centering */
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Nicheness Card -->
+<div id="nichenessCard" class="nicheness-card">
+    Nicheness Score: <span id="scoreValue">{{ nicheness_score }}</span>/100
+</div>
+
+<div id="percentileCard" class="percentile-card">
+    Percentile: <span id="percentileValue">{{ percentile }}</span>%
+    
+    <span class="percentile-info">i
+        <span class="tooltip">
+            Your playlist(s) are more unique than {{ percentile }}% of playlists on this site.
+        </span>
+    </span>
+</div>
+
+<!-- Additional Info Button -->
+<button id="toggleInfoBtn" class="info-button subtle-button">Additional Info</button>
+
+<!-- Hidden Detailed Stats -->
+<div id="detailedStats" class="detailed-stats subtle-stats" style="display: none;">
+    <ul>
+        <li>Average Popularity: {{ avg_popularity }}</li>
+        <li>Unique Artists: {{ unique_artists }}</li>
+        <li>Track Diversity: {{ diversity_score }}</li>
+        <li>Genre Diversity: {{ normalized_genre_div }}</li>
+        <!-- Add more stats as needed -->
+    </ul>
+</div>
+
+<!-- Overlay Modal -->
+<div id="overlay" class="overlay">
+  <div id="shareCard" class="share-card">
+    <button class="close-btn" id="closeShare">&times;</button>
+    <h2>Your Profile Score</h2>
+
+    <!-- Score -->
+    <p class="score">Nicheness: 
+      <strong id="shareNicheness">{{ nicheness_score }}</strong>/100
+    </p>
+
+    <!-- Stat cards -->
+    <div class="stat-cards">
+        <!-- Percentile -->
+        <div class="stat-card percentile">
+            <h4>Percentile</h4>
+            <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ percentile }}%;"></div>
+            </div>
+            <p>{{ "%.1f"|format(percentile) }}%</p>
+        </div>
+
+        <!-- Avg. Popularity -->
+        <div class="stat-card popularity">
+            <h4>Average Popularity</h4>
+            <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ avg_popularity }}%;"></div>
+            </div>
+            <p>{{ avg_popularity }}</p>
+        </div>
+    </div>
+
+    <!-- Artists + Genres side by side -->
+    <div class="artists-genres">
+        <div class="top-artists">
+            <h3>Top Artists</h3>
+            <div class="artist-row">
+                {% for artist in top_artists %}
+                <div class="artist">
+                    <img src="{{ artist.image }}" alt="{{ artist.name }}" crossorigin="anonymous">
+                    <p>{{ artist.name }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="top-genres">
+            <h3>Top Genres</h3>
+            <div class="spacer"></div>
+            <ul>
+                {% for genre in top_genres %}
+                <li>{{ genre }}</li>
+                {% endfor %}
+            </ul>
+            <div class="spacer"></div>
+        </div>
+    </div>
+
+    <p class="footer">Generated with Spotify Nicheness Analyzer 🎵</p>
+  </div>
+</div>
+
+<!-- Instruction Overlay -->
+<div id="instructionOverlay" style="
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    z-index: 2000;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+">
+    ✅ Card saved! Open Instagram → Story → select your card.
+</div>
+
+<!-- Share Buttons -->
+<div class="share-buttons">
+  <button id="shareInstagramBtn" class="share-btn" title="Share on Instagram">
+    <i class="fab fa-instagram"></i>
+  </button>
+  <button id="shareXBtn" class="share-btn" title="Share on X">
+    <i class="fa-brands fa-x-twitter"></i>
+  </button>
+  <button id="shareFacebookBtn" class="share-btn" title="Share on Facebook">
+    <i class="fab fa-facebook"></i>
+  </button>
+  <button id="shareMessagesBtn" class="share-btn" title="Share via Messages">
+    <i class="fas fa-comment-dots"></i>
+  </button>
+  <button id="downloadBtn" class="share-btn" title="Download Card">
+    <i class="fas fa-download"></i>
+  </button>
+  <button id="copyLinkBtn" class="share-btn" title="Copy Link">
+    <i class="fas fa-link" id="copyIcon"></i>
+  </button>
+  <button id="copyCardBtn" class="share-btn" title="Copy Card">
+    <i class="fas fa-copy"></i>
+  </button>
+</div>
+
+<!-- Playlist Grid -->
+<h3 class="playlist-section-title">Your Playlists</h3>
+<div class="playlist-grid">
+    {% for pl in playlists %}
+    <div class="playlist-card">
+        <img src="{{ pl.image }}" alt="{{ pl.name }}" class="playlist-img">
+        <h4 class="playlist-name">{{ pl.name }}</h4>
+        <p class="playlist-owner">By {{ pl.owner }}</p>
+        <p class="playlist-tracks">{{ pl.tracks }} tracks</p>
+        {% if pl.score is not none %}
+            <p class="playlist-score">Nicheness: <strong>{{ pl.score }}</strong></p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Popularity Chart -->
+<div style="width:100%; height:400px;">
+    <canvas id="popChart"></canvas>
+</div>
+
+<script>
+const copyCardBtn = document.getElementById("copyCardBtn");
+
+copyCardBtn.addEventListener("click", async () => {
+    try {
+        // Temporarily set solid backgrounds for progress bars for a cleaner capture
+        document.querySelectorAll(".progress-bar").forEach(el => {
+            el.dataset.oldBg = el.style.background;
+            el.style.background = "#111";
+        });
+
+        overlay.classList.add("active");
+        await new Promise(r => setTimeout(r, 100)); // let browser render
+
+        const canvas = await html2canvas(shareCard, {
+            backgroundColor: null,
+            useCORS: true,
+            allowTaint: false
+        });
+
+        // Restore original backgrounds
+        document.querySelectorAll(".progress-bar").forEach(el => {
+            el.style.background = el.dataset.oldBg || "";
+        });
+
+        // Convert canvas to blob
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+
+        // Copy to clipboard
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+
+        // Show temporary feedback
+        instructionOverlay.textContent = "✅ Card copied to clipboard!";
+        instructionOverlay.style.display = "block";
+        setTimeout(() => { instructionOverlay.style.opacity = "1"; }, 10);
+        setTimeout(() => {
+            instructionOverlay.style.opacity = "0";
+            setTimeout(() => instructionOverlay.style.display = "none", 400);
+        }, 2000);
+
+    } catch (err) {
+        console.error("Failed to copy card:", err);
+        instructionOverlay.textContent = "❌ Copy failed!";
+        instructionOverlay.style.display = "block";
+        setTimeout(() => { instructionOverlay.style.opacity = "1"; }, 10);
+        setTimeout(() => {
+            instructionOverlay.style.opacity = "0";
+            setTimeout(() => instructionOverlay.style.display = "none", 400);
+        }, 2000);
+    }
+});
+</script>
+
+<script>
+const overlay = document.getElementById("overlay");
+const closeBtn = document.getElementById("closeShare");
+
+// Close when clicking the × button
+closeBtn.addEventListener("click", () => {
+  overlay.classList.remove("active");
+});
+
+// Optional: close when clicking outside the card
+overlay.addEventListener("click", (e) => {
+  if (e.target === overlay) {
+    overlay.classList.remove("active");
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const copyBtn = document.getElementById("copyLinkBtn");
+const copyIcon = document.getElementById("copyIcon");
+
+copyBtn.addEventListener("click", () => {
+  navigator.clipboard.writeText("{{ share_url }}")
+    .then(() => {
+      // Swap icon to check mark
+      copyIcon.className = "fas fa-check";
+      copyBtn.disabled = true;
+
+      // Revert after 2 seconds
+      setTimeout(() => {
+        copyIcon.className = "fas fa-link";
+        copyBtn.disabled = false;
+      }, 2000);
+    })
+    .catch(() => {
+      copyIcon.className = "fas fa-times";
+      setTimeout(() => { copyIcon.className = "fas fa-link"; }, 2000);
+    });
+});
+</script>
+
+<!-- Include html2canvas -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+// Reference the overlay & card
+const shareCard = document.getElementById("shareCard");
+const instructionOverlay = document.getElementById("instructionOverlay");
+
+// --- Capture & share function ---
+async function captureAndShare() {
+  // temporarily set solid backgrounds for progress bars
+  document.querySelectorAll(".progress-bar").forEach(el => {
+    el.dataset.oldBg = el.style.background;
+    el.style.background = "#111";
+  });
+
+  // show overlay for rendering
+  overlay.classList.add("active");
+  await new Promise(r => setTimeout(r, 100)); // allow render
+
+  // Capture card as image
+  const canvas = await html2canvas(shareCard, {
+    backgroundColor: null,
+    useCORS: true,
+    allowTaint: false
+  });
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "nicheness_card.png";
+  link.click();
+
+  // restore original progress bar backgrounds
+  document.querySelectorAll(".progress-bar").forEach(el => {
+    el.style.background = el.dataset.oldBg || "";
+  });
+
+  // show instructions overlay (mobile)
+  instructionOverlay.style.display = "block";
+  setTimeout(() => { instructionOverlay.style.opacity = "1"; }, 10);
+  setTimeout(() => {
+    instructionOverlay.style.opacity = "0";
+    setTimeout(() => instructionOverlay.style.display = "none", 400);
+  }, 5000);
+}
+
+// --- Instagram button ---
+document.getElementById("shareInstagramBtn").addEventListener("click", () => {
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isMobile) {
+    captureAndShare();
+  } else {
+    overlay.classList.add("active");
+  }
+});
+
+// X
+document.getElementById("shareXBtn").addEventListener("click", () => {
+  const url = encodeURIComponent("{{ share_url }}");
+  const text = encodeURIComponent("Check out my Spotify Nicheness Score!");
+  window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank");
+});
+
+// Facebook
+document.getElementById("shareFacebookBtn").addEventListener("click", () => {
+  const url = encodeURIComponent("{{ share_url }}");
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, "_blank");
+});
+
+// Messages (mobile SMS)
+document.getElementById("shareMessagesBtn").addEventListener("click", () => {
+  const text = encodeURIComponent("Check out my Spotify Nicheness Score: {{ share_url }}");
+  window.location.href = `sms:?&body=${text}`;
+});
+
+// Download card
+document.getElementById("downloadBtn").addEventListener("click", async () => {
+  // temporarily set solid backgrounds for capture
+  document.querySelectorAll(".progress-bar").forEach(el => {
+    el.dataset.oldBg = el.style.background;
+    el.style.background = "#111";
+  });
+
+  overlay.classList.add("active");
+  await new Promise(r => setTimeout(r, 100));
+
+  const canvas = await html2canvas(shareCard, {
+    backgroundColor: null,
+    useCORS: true,        // allow cross-origin images
+    allowTaint: false     // safer: don’t allow tainted canvases
+    });
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "nicheness_card.png";
+  link.click();
+
+  // restore old backgrounds
+  document.querySelectorAll(".progress-bar").forEach(el => {
+    el.style.background = el.dataset.oldBg || "";
+  });
+});
+</script>
+
+<script>
+document.getElementById("toggleInfoBtn").addEventListener("click", function() {
+    const statsDiv = document.getElementById("detailedStats");
+    if (statsDiv.style.display === "none") {
+        statsDiv.style.display = "block";
+        this.textContent = "Hide Info";
+    } else {
+        statsDiv.style.display = "none";
+        this.textContent = "Additional Info";
+    }
+});
+</script>
+
+<script>
+// Animate Nicheness Score & dynamic glow with pulsing
+const score = {{ nicheness_score }};
+const card = document.getElementById("nichenessCard");
+const scoreValue = document.getElementById("scoreValue");
+const tweetBtn = document.querySelector('.btn.glow');
+
+let current = 0;
+const duration = 1200;
+const stepTime = 20;
+const increment = score / (duration / stepTime);
+
+const counter = setInterval(() => {
+    current += increment;
+    if (current >= score) {
+        current = score;
+        clearInterval(counter);
+        card.classList.add("pop");
+
+        // Confetti
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.4 },
+            colors: ['#1db954', '#fff', '#ffd700', '#ff4c4c']
+        });
+
+        // Start continuous pulsing
+        pulseGlow();
+    }
+
+    scoreValue.textContent = Math.round(current);
+
+    updateColors(current);
+}, stepTime);
+
+// Function to update colors dynamically
+function updateColors(value) {
+    const hue = Math.min(Math.round(value / 100 * 120), 120);
+    const sat = 80;
+    const light = 45;
+    const glowLight = 60;
+
+    // Nicheness card
+    card.style.background = `hsl(${hue}, ${sat}%, ${light}%)`;
+    card.style.boxShadow = `0 0 25px hsl(${hue}, ${sat}%, ${glowLight}%), 0 4px 12px rgba(0,0,0,0.6)`;
+
+    // Score text
+    scoreValue.style.color = `hsl(${hue}, ${sat}%, ${glowLight + 30}%)`;
+    scoreValue.style.textShadow = `0 2px 6px rgba(0,0,0,0.7)`;
+
+    // Tweet button
+    tweetBtn.style.boxShadow = `0 0 20px hsl(${hue}, ${sat}%, ${glowLight}%), 0 4px 12px rgba(0,0,0,0.5)`;
+}
+
+// Continuous pulsing effect using JS
+function pulseGlow() {
+    let growing = true;
+    let intensity = 25; // starting glow size
+    setInterval(() => {
+        const hue = Math.min(Math.round(current / 100 * 120), 120);
+        const sat = 80;
+        const light = 45;
+        const glowLight = 60;
+
+        if (growing) intensity += 0.5;
+        else intensity -= 0.5;
+        if (intensity > 40) growing = false;
+        if (intensity < 20) growing = true;
+
+        card.style.boxShadow = `0 0 ${intensity}px hsl(${hue}, ${sat}%, ${glowLight}%), 0 4px 12px rgba(0,0,0,0.6)`;
+        tweetBtn.style.boxShadow = `0 0 ${intensity}px hsl(${hue}, ${sat}%, ${glowLight}%), 0 4px 12px rgba(0,0,0,0.5)`;
+    }, 50);
+}
+</script>
+
+<script>
+// Animate Percentile Score to nearest tenth
+const percentile = {{ percentile }};
+const percentileCard = document.getElementById("percentileCard");
+const percentileValue = document.getElementById("percentileValue");
+
+let currentPercentile = 0;
+const percentileIncrement = percentile / (duration / stepTime);
+
+const percentileCounter = setInterval(() => {
+    currentPercentile += percentileIncrement;
+    if (currentPercentile >= percentile) {
+        currentPercentile = percentile;
+        clearInterval(percentileCounter);
+
+        // Optional: small pop effect for percentile card
+        percentileCard.classList.add("pop");
+    }
+    percentileValue.textContent = currentPercentile.toFixed(1);
+}, stepTime);
+</script>
+
+<script>
+// Sequential fade-in for playlist cards
+document.querySelectorAll('.playlist-card').forEach((card, idx) => {
+    setTimeout(() => { card.classList.add('show'); }, idx * 150);
+});
+
+// Chart.js - Track Popularity
+const ctx = document.getElementById('popChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: [...Array({{ pops|length }}).keys()].map(i => `Track ${i+1}`),
+        datasets: [{
+            label: 'Track Popularity',
+            data: {{ pops | tojson }},
+            backgroundColor: {{ pops | tojson }}.map(p => `hsl(${Math.round(p/100*120)}, 80%, 60%)`),
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { display: false }, ticks: { maxRotation: 90, autoSkip: true, maxTicksLimit: 20 } },
+            y: { beginAtZero: true, max: 100 }
+        }
+    }
+});
+</script>
+
+{% endblock %}

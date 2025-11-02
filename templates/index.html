@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="index-container">
+  <h2>How unique is your playlist?</h2>
+
+  <!-- Spotify picker -->
+  <p style="cursor:pointer; color:#1db954; margin-top:1rem;" id="pick-playlists">
+      🎵 Pick playlists from your Spotify profile
+  </p>
+
+  <div id="spotify-playlists" style="display:none; margin-top:0.5rem;">
+      <p>Select up to 10 playlists:</p>
+      <div id="playlist-list" class="playlist-grid"></div>
+      <button type="button" id="confirm-playlists" class="btn confirm-btn">Confirm Selection</button>
+  </div>
+
+  <!-- Display confirmed playlists -->
+  <div id="confirmed-playlists" style="margin-top:1rem; display:none; flex-wrap: wrap; gap:0.75rem; justify-content:center;"></div>
+
+  <!-- OR separator -->
+  <p id="or-separator" style="text-align:center; margin:0.25rem 0; font-weight:bold; color:#aaa;">OR</p>
+
+  <!-- URL input -->
+  <form id="playlist-form" action="{{ url_for('login') }}" method="post" class="playlist-form" style="margin-top:0.5rem;">
+    <div class="playlist-inputs">
+      <div class="playlist-row">
+        <input type="text" name="playlist_url" placeholder="Spotify playlist URL or URI" required>
+      </div>
+    </div>
+    <p id="add-playlist" style="cursor:pointer; color:#1db954; margin-top:0.25rem;">+ Add a playlist</p>
+    <button type="submit" class="btn">Analyze Playlists</button>
+  </form>
+</div>
+
+<script>
+const maxSelection = 10;
+let selectedPlaylists = [];
+
+// Toggle selection (just highlights during picking)
+function toggleSelection(card) {
+    const id = card.dataset.id;
+    if (selectedPlaylists.includes(id)) {
+        selectedPlaylists = selectedPlaylists.filter(x => x !== id);
+        card.classList.remove('selected');
+    } else {
+        if (selectedPlaylists.length >= maxSelection) return;
+        selectedPlaylists.push(id);
+        card.classList.add('selected');
+    }
+}
+
+// ----- Spotify profile picker -----
+document.addEventListener('DOMContentLoaded', async () => {
+    const showPicker = {{ 'true' if session.pop("show_picker_after_login", False) else 'false' }};
+    if (showPicker === 'true') {
+        // Open playlists picker immediately
+        document.getElementById('spotify-playlists').style.display = 'block';
+        
+        try {
+            const res = await fetch('/user_playlists');
+            const data = await res.json();
+            const listDiv = document.getElementById('playlist-list');
+            listDiv.innerHTML = '';
+            data.forEach((p, index) => {
+                const card = document.createElement('div');
+                card.classList.add('playlist-card');
+                card.dataset.id = p.id;
+
+                const img = document.createElement('img');
+                img.src = p.image || 'default-image.png';
+                img.classList.add('playlist-img');
+
+                const name = document.createElement('div');
+                name.classList.add('playlist-name');
+                name.textContent = p.name;
+
+                card.appendChild(img);
+                card.appendChild(name);
+                listDiv.appendChild(card);
+
+                setTimeout(() => card.classList.add('show'), index * 100);
+                card.addEventListener('click', () => toggleSelection(card));
+            });
+        } catch (err) {
+            console.error('Failed to load playlists:', err);
+        }
+    }
+});
+
+document.getElementById('pick-playlists').addEventListener('click', async () => {
+    // Check if logged in by attempting to fetch playlists
+    let loggedIn = false;
+    try {
+        const res = await fetch('/user_playlists');
+        loggedIn = res.ok;
+    } catch (e) {
+        loggedIn = false;
+    }
+
+    if (!loggedIn) {
+        // redirect to Spotify login
+        window.location.href = "/login";
+        return;
+    }
+
+    // Show playlists picker
+    const container = document.getElementById('spotify-playlists');
+    container.style.display = 'block';
+    const listDiv = document.getElementById('playlist-list');
+    listDiv.innerHTML = '';
+    selectedPlaylists = [];
+
+    let data = [];
+    try {
+        const res = await fetch('/user_playlists');
+        data = await res.json();
+    } catch (err) {
+        console.error('Failed to load playlists:', err);
+        alert('Failed to load playlists. Make sure you are logged in.');
+        return;
+    }
+
+    data.forEach((p, index) => {
+        const card = document.createElement('div');
+        card.classList.add('playlist-card');
+        card.dataset.id = p.id;
+
+        const img = document.createElement('img');
+        img.src = p.image || 'default-image.png';
+        img.classList.add('playlist-img');
+
+        const name = document.createElement('div');
+        name.classList.add('playlist-name');
+        name.textContent = p.name;
+
+        card.appendChild(img);
+        card.appendChild(name);
+        listDiv.appendChild(card);
+
+        setTimeout(() => card.classList.add('show'), index * 100);
+
+        card.addEventListener('click', () => toggleSelection(card));
+    });
+});
+
+// Confirm selected playlists
+document.getElementById("confirm-playlists").addEventListener("click", async () => {
+    if (!selectedPlaylists.length) return alert("Select at least one playlist.");
+
+    // Save to backend session
+    await fetch("/save_playlists", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({playlist_ids: selectedPlaylists.map(id => `spotify:playlist:${id}`)})
+    });
+
+    // Show confirmed playlists
+    const displayDiv = document.getElementById('confirmed-playlists');
+    displayDiv.innerHTML = '';
+    displayDiv.style.display = 'flex';
+    selectedPlaylists.forEach(id => {
+        const card = document.querySelector(`.playlist-card[data-id="${id}"]`);
+        if (card) {
+            const clone = card.cloneNode(true);
+            clone.classList.add('confirmed');
+            displayDiv.appendChild(clone);
+        }
+    });
+
+    // Hide playlist picker
+    document.getElementById('spotify-playlists').style.display = 'none';
+    document.getElementById('add-playlist').style.display = 'none';
+    document.getElementById('or-separator').style.display = 'none';
+    document.querySelector('#playlist-form .playlist-inputs').style.display = 'none';
+
+    // Remove "required" from all URL inputs so form can submit without them
+    document.querySelectorAll('#playlist-form input[name="playlist_url"]').forEach(input => {
+        input.required = false;
+    });
+
+    // Add hidden input to indicate picker submission
+    let hiddenInput = document.querySelector('#playlist-form input[name="from_picker"]');
+    if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'from_picker';
+        document.getElementById('playlist-form').appendChild(hiddenInput);
+    }
+    hiddenInput.value = 'true';
+
+    // Highlight analyze button
+    document.querySelector('#playlist-form .btn').classList.add('glow');
+});
+
+// ----- Existing URL input functionality -----
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('playlist-form');
+  const addBtn = document.getElementById('add-playlist');
+  const submitBtn = form.querySelector('.btn');
+  const inputsDiv = form.querySelector('.playlist-inputs');
+
+  function isValidSpotifyLink(value) {
+    const pattern = /^(https:\/\/open\.spotify\.com\/playlist\/[a-zA-Z0-9]+|spotify:playlist:[a-zA-Z0-9]+)(\?.*)?$/;
+    return pattern.test(value.trim());
+  }
+
+  function updateButtonGlow() {
+    const inputs = form.querySelectorAll('input[name="playlist_url"]');
+    let anyValid = false;
+    inputs.forEach(input => {
+      const val = input.value.trim();
+      if (val && isValidSpotifyLink(val)) anyValid = true;
+    });
+    submitBtn.classList.toggle('glow', anyValid);
+  }
+
+  function attachInputListener(input) {
+    input.addEventListener('input', updateButtonGlow);
+  }
+
+  function createRow() {
+    const row = document.createElement('div');
+    row.classList.add('playlist-row');
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.name = 'playlist_url';
+    input.placeholder = 'Spotify playlist URL or URI';
+    input.required = true;
+    attachInputListener(input);
+    row.appendChild(input);
+
+    const deleteBtn = document.createElement('span');
+    deleteBtn.textContent = '×';
+    deleteBtn.classList.add('delete-btn');
+    deleteBtn.addEventListener('click', () => {
+      row.remove();
+      updateButtonGlow();
+      if (inputsDiv.querySelectorAll('.playlist-row').length < 10) addBtn.style.display = 'block';
+    });
+    row.appendChild(deleteBtn);
+
+    return row;
+  }
+
+  addBtn.addEventListener('click', () => {
+    if (inputsDiv.querySelectorAll('.playlist-row').length >= maxSelection) return;
+    inputsDiv.appendChild(createRow());
+    if (inputsDiv.querySelectorAll('.playlist-row').length >= maxSelection) addBtn.style.display = 'none';
+  });
+
+  attachInputListener(inputsDiv.querySelector('input[name="playlist_url"]'));
+  updateButtonGlow();
+});
+</script>
+{% endblock %}

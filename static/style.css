@@ -1,0 +1,914 @@
+/* HTML background: matches header for top overscroll */
+html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: #1db954; /* top overscroll color matches header */
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+/* Body background: gradient for content */
+body {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, sans-serif;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+
+    background: linear-gradient(-45deg, #121212, #1a1a1a, #121212, #1a1a1a);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+}
+
+/* Header (static) */
+header {
+    height: 4rem;
+    border-radius: 0 0 12px 12px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1db954; /* solid green header */
+    padding: 0 1rem;
+}
+
+/* Main content grows to fill space */
+main {
+    flex: 1 0 auto;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Footer styling */
+footer {
+  padding: 0rem 0;
+}
+
+.footer-text {
+  color: #bbb;       /* greyed out */
+  font-size: 0.9rem;
+}
+
+.creator-badge {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  z-index: 1000;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.creator-badge:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.creator-avatar {
+  height: 1.5rem;
+  width: 1.5rem;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 500px) {
+  .creator-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .creator-avatar {
+    height: 1.2rem;
+    width: 1.2rem;
+    margin-right: 0.3rem;
+  }
+}
+
+header {
+  background: #1db954;
+  padding: 0 1rem;         /* remove top/bottom padding */
+  height: 4rem;             /* fixed header height */
+  border-radius: 0 0 12px 12px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: white;
+
+  display: flex;
+  align-items: center;      /* vertical centering */
+  justify-content: space-between; /* Home left, title+logo center/right */
+}
+
+header h1 {
+  margin: 0;
+}
+
+.header-link {
+  color: white;
+  text-decoration: none;
+}
+
+.header-title a {
+  display: flex;
+  align-items: center;      /* vertical align logo + text */
+  line-height: 1;           /* prevents text from stretching vertically */
+  padding-bottom: 0.2em;    /* lifts text slightly above bottom */
+  text-decoration: none;     /* remove underline */
+}
+
+.header-link:hover {
+  text-decoration: none;     /* disable underline on hover */
+}
+
+.header-logo {
+  height: 1.2em;            /* scales with text height */
+  width: auto;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  padding-top: 0.2em;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.8rem;   /* smaller padding for header buttons */
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    border: none;
+    text-decoration: none;
+    background: #fff;
+    color: #1db954;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+    background: #f0f0f0;
+}
+
+/* Center content vertically and make container bigger */
+.index-container {
+  max-width: 700px;          /* slightly wider box */
+  width: 90%;                /* scale nicely on smaller screens */
+  margin: 3rem auto;
+  padding: 4rem 3rem;        /* more padding for breathing room */
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;               /* space between children */
+  background: linear-gradient(145deg, #1a1a1a, #1f1f1f); /* subtle gradient */
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(29, 185, 84, 0.4); /* soft green glow */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.index-container h2 {
+  font-size: 2.8rem;
+  margin: 0;
+  color: #1db954;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.7); /* subtle black shadow for readability */
+}
+
+.index-container .subtitle {
+  font-size: 1.3rem;         /* slightly bigger subtitle */
+  color: #ccc;
+  text-align: center;
+  line-height: 1.4;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.7);
+}
+
+.index-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 35px rgba(29, 185, 84, 0.5);
+}
+
+/* Playlist item */
+.playlist-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 120px;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #1db954;
+  background-color: white; /* neutral background to avoid contrast issues */
+  color: #000; /* default text color */
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  text-align: center;
+}
+
+.playlist-item.selected {
+  background-color: #1db954;
+  color: white;
+}
+
+/* Hover pop-out with glow */
+.playlist-item:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 15px #1db954aa, 0 4px 12px rgba(0,0,0,0.25);
+}
+
+/* Playlist form layout */
+.playlist-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;               /* allow input/button to expand */
+}
+
+.playlist-form input[type="text"] {
+  width: 100%;
+  max-width: 650px;
+  padding: 1.2rem;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  border: none;
+  background: #2c2c2c;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0,0,0,0.4); /* subtle default shadow for depth */
+  color: #fff;
+  transition: box-shadow 0.3s, background 0.3s;
+}
+
+.playlist-form input[type="text"]:focus {
+  background: #3a3a3a;
+  box-shadow: 0 0 15px #1db954, 0 4px 12px rgba(0,0,0,0.6); /* green glow only on focus */
+}
+
+/* Ensure playlist inputs container fills the form width */
+.playlist-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;       /* space between inputs */
+  width: 100%;        /* full width so input fills it */
+  align-items: center; /* center inputs if max-width limits them */
+}
+
+/* Make sure every input inside takes full width */
+.playlist-inputs input[type="text"] {
+  width: 100%;
+  max-width: 650px;
+  box-sizing: border-box; /* include padding/border in width */
+}
+
+.playlist-form .btn {
+    width: 100%;
+    max-width: 300px;
+    height: 3rem;              /* fixed height for the form */
+    font-size: 1.4rem;
+    font-weight: bold;
+    padding: 0 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, #1db954, #1ed760);
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.6), 0 0 10px rgba(29,185,84,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playlist-form .btn:hover {
+  background: linear-gradient(135deg, #1ed760, #1db954);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.7), 0 0 25px rgba(29,185,84,0.6);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.playlist-form .btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 15px rgba(29,185,84,0.5);
+}
+
+.playlist-form .btn.glow {
+    animation: glowPulseBtn 1.5s infinite;
+}
+
+.playlist-row {
+  position: relative;
+  width: 100%;
+  max-width: 650px;
+}
+
+.playlist-row input[type="text"] {
+  width: 100%;
+  padding-right: 2.5rem; /* room for the X if present */
+  box-sizing: border-box;
+}
+
+.delete-btn {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 1.4rem;
+  color: #aaa;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+.delete-btn:hover {
+  color: #e74c3c;
+}
+
+/* Glow effects */
+input.glow {
+  box-shadow: 0 0 20px #1db954, 0 4px 12px rgba(0,0,0,0.6);
+  transition: box-shadow 0.3s;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 6px 15px rgba(0,0,0,0.6), 0 0 15px #1db954; }
+  50% { box-shadow: 0 8px 20px rgba(0,0,0,0.7), 0 0 30px #1ed760; }
+}
+
+#scoreValue {
+  display: inline-block;
+  min-width: 2ch;         /* enough space for up to 2 digits */
+  font-variant-numeric: tabular-nums; /* equal-width digits */
+}
+
+/* Nicheness Card */
+.nicheness-card {
+    display: inline-block;
+    padding: 2rem 3rem;
+    font-size: 3rem;
+    font-weight: bold;
+    border-radius: 16px;
+    margin: 2rem 0 1rem 0; /* top 3rem, bottom 1rem */
+    color: white;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    text-align: center;
+    background: linear-gradient(135deg, #1db954, #1ed760);
+    box-shadow: 0 0 20px #1db954, 0 10px 30px rgba(0,0,0,0.7);
+    transition: background 0.5s ease, box-shadow 0.5s ease, transform 0.2s;
+}
+
+.nicheness-card.pop {
+    animation: pop 0.5s ease forwards, glowPulse 1.5s infinite;
+}
+
+@keyframes pop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.percentile-card {
+    display: block;
+    max-width: 250px;
+    width: 90%;
+    padding: 1.2rem 2rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 12px;
+    margin: 0.5rem auto 0 auto; /* reduced from 1.5rem */
+    background: #444;
+    color: #eee;
+    text-align: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+/* Info icon inside percentile card */
+.percentile-info {
+    display: inline-block;
+    margin-left: 0.5rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: #666;
+    color: #fff;
+    text-align: center;
+    line-height: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    font-size: 0.9rem;
+}
+
+/* Tooltip */
+.percentile-info .tooltip {
+    visibility: hidden;
+    opacity: 0;
+    width: 220px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+    position: absolute;
+    bottom: 125%;   /* position above the icon */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    transition: opacity 0.3s ease;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+/* Tooltip arrow */
+.percentile-info .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%; /* arrow at bottom of tooltip */
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+/* Show tooltip on hover */
+.percentile-info:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+.info-button {
+    margin-top: 10px;
+    padding: 6px 12px;
+    background-color: #1db954;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.info-button:hover {
+    background-color: #17a74a;
+}
+
+.detailed-stats {
+    margin-top: 10px;
+    background: #f4f4f4;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+/* Subtle button style */
+.subtle-button {
+    margin-top: 0.5rem;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    background-color: rgba(255,255,255,0.1);
+    color: #eee;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+}
+
+.subtle-button:hover {
+    background-color: rgba(255,255,255,0.2);
+    color: #fff;
+}
+
+/* Subtle detailed stats card */
+.subtle-stats {
+    margin-top: 0.5rem;
+    padding: 0.8rem 1rem;
+    background-color: rgba(255,255,255,0.05);
+    color: #ccc;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    text-align: left;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.subtle-stats ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.subtle-stats li {
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.subtle-stats li:last-child {
+    border-bottom: none;
+}
+
+/* Share Button */
+.share-score {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+/* Glow pulse animation */
+@keyframes glowPulseBtn {
+  0%, 100% { box-shadow: 0 0 20px #1db954, 0 4px 12px rgba(0,0,0,0.5); }
+  50% { box-shadow: 0 0 35px #1ed760, 0 6px 15px rgba(0,0,0,0.6); }
+}
+
+.btn.glow {
+    background: linear-gradient(145deg, #1db954, #1ed760);
+    color: white;
+    border-radius: 12px;
+    animation: glowPulseBtn 1.5s infinite;
+}
+
+.btn.glow:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 35px #1db954, 0 6px 15px rgba(0,0,0,0.6);
+}
+
+/* Make Spotify picker button more readable on green background */
+#pick-playlists {
+    display: inline-block;
+    font-size: 1.3rem;
+    padding: 1rem 2rem;
+    border-radius: 1.2rem;
+    background: linear-gradient(135deg, #121212, #333); /* dark gradient for contrast */
+    color: #1db954; /* bright green text on dark button */
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+#pick-playlists:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    filter: brightness(1.1);
+}
+
+/* Playlist grid using CSS grid for proper wrapping & centering */
+.playlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* each card ~160px, wrap as needed */
+    gap: 1rem;
+    justify-items: center;
+    margin-top: 1rem;
+}
+
+/* Playlist card */
+.playlist-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 160px;           /* fixed width so grid aligns nicely */
+    background: #181818;
+    border-radius: 12px;
+    padding: 0.75rem;
+    color: #eee;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    transition: transform 0.4s ease, box-shadow 0.4s ease, opacity 0.6s ease;
+    opacity: 0; /* hidden initially for fade-in */
+}
+
+.playlist-card.show {
+    opacity: 1;
+}
+
+/* Full-width wrapper for grid to override flex centering */
+#spotify-playlists {
+    width: 100%;
+    display: flex;
+    justify-content: center; /* center the grid horizontally */
+}
+
+#playlist-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    justify-items: center;
+    width: 100%;
+    max-width: 700px; /* optional: limit max width for large screens */
+}
+
+/* Playlist image */
+.playlist-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+}
+
+/* Playlist text */
+.playlist-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #eee; /* text visible on dark bg */
+    margin-bottom: 0.25rem;
+}
+.playlist-owner, .playlist-tracks, .playlist-score {
+    font-size: 0.85rem;
+    color: #ccc;
+    margin: 0.1rem 0;
+}
+.playlist-score strong { color: #1db954; }
+
+/* Highlight selected cards during picking (without scaling) */
+.playlist-card.selected {
+    border: 2px solid #1ed760;
+    box-shadow: 0 0 12px #1ed76055;
+    transform: none; /* prevent scale */
+}
+
+/* Hover scaling effect only */
+.playlist-card:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 0 30px rgba(29,185,84,0.6);
+}
+
+/* Confirmed playlists (only show after Confirm) */
+#confirmed-playlists {
+    display: none; /* hidden until confirm */
+    margin-top: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem; /* add spacing to prevent overlap */
+    justify-content: center;
+}
+
+#confirmed-playlists .playlist-card.confirmed {
+    opacity: 1;
+    border: 2px solid #1db954;
+    box-shadow: 0 0 12px #1db95455;
+    transform: scale(1); /* normal size */
+    cursor: default;
+}
+
+/* Style the Confirm button */
+.confirm-btn {
+    background: linear-gradient(135deg, #1db954, #1ed760);
+    color: white;
+    border-radius: 12px;
+    font-weight: bold;
+    padding: 0.8rem 1.5rem;
+    margin-top: 0.75rem;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+
+.confirm-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 20px #1db954aa, 0 6px 12px rgba(0,0,0,0.6);
+}
+
+/* Chart */
+canvas { margin-top: 2rem; }
+
+.share-buttons {
+  display: flex;
+  gap: 0.8rem;
+  margin: 1rem auto;      /* auto horizontal margins */
+  justify-content: center; /* center the flex items */
+}
+
+.share-btn {
+  background: #222;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: white;
+  font-size: 1.2rem;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.share-btn:hover {
+  background: #444;
+  transform: scale(1.1);
+}
+
+/* Overlay backdrop */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85); /* darker for stronger focus */
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Active state */
+.overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.share-card {
+  background: linear-gradient(135deg, #0d5020, #00596b);
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;  /* reduced overall padding */
+  max-width: 580px;
+  width: 95%;
+  max-height: 600px;       /* ensure compactness */
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;             /* smaller gaps */
+  color: white;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.75), 0 0 25px rgba(0,100,80,0.5);
+  text-align: center;
+}
+
+.share-card h2 {
+  font-size: 1.8rem;       /* slightly smaller */
+  font-weight: 800;
+  margin: 0.2rem 0 0.2rem 0;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.7);
+  letter-spacing: 0.5px;
+}
+
+/* Score */
+.share-card .score {
+  font-size: 2.2rem;       /* less chunky */
+  font-weight: 900;
+  background: linear-gradient(135deg, #1db954, #1ed760);
+  padding: 0.25rem 0.6rem; /* less vertical padding */
+  margin: 0.3rem auto 0.6rem;
+  border-radius: 10px;
+  box-shadow: 0 0 12px #1db954, 0 4px 10px rgba(0,0,0,0.5);
+  flex: 0 0 auto;
+}
+
+/* Stat cards */
+.stat-cards {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-bottom: 0;
+}
+
+.stat-card {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;  
+  padding: 0.4rem 0.6rem;  /* reduced padding */
+  box-shadow: 0 3px 10px rgba(0,0,0,0.7), 0 0 12px rgba(29,185,84,0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 1.2rem;
+}
+
+/* Progress bars smaller */
+.progress-bar {
+  width: 90%;
+  height: 14px;           /* thinner */
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(0,0,0,0.5);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #1ed760, #1db954, #00c6ff);
+  border-radius: 8px 0 0 8px;
+  box-shadow: 0 0 14px #1ed760, 0 0 18px #00c6ff;
+  transition: width 0.6s ease;
+}
+
+.stat-card h4, .stat-card p {
+  text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+  font-weight: 700;
+  color: white;
+}
+
+.stat-card p { font-size: 1.3rem; }
+
+/* Artists + Genres container */
+.artists-genres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* left/right halves */
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  align-items: stretch;            /* columns take full height */
+  margin-top: 0.5rem;
+}
+
+/* Top Artists and Top Genres columns */
+.top-artists,
+.top-genres {
+  display: flex;
+  flex-direction: column;
+  align-items: center;             /* horizontal centering */
+  height: 100%;
+}
+
+/* Headers stay at top of column */
+.top-artists h3,
+.top-genres h3 {
+  font-size: 1.2rem;
+  margin: 0 0 0.3rem 0;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
+
+/* Spacer div to center the row below header */
+.top-artists .artist-row {
+  display: flex;
+  justify-content: center;         /* horizontal centering within half */
+  gap: 0.7rem;
+  margin-top: auto;                /* push row towards vertical center */
+  margin-bottom: auto;
+}
+
+/* Genres row */
+.top-genres ul {
+  list-style: none;
+  display: flex;
+  justify-content: center;   /* centers within full width */
+  width: 100%;               /* take full column width */
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+}
+
+/* Artist images */
+.artist img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(0,0,0,0.6);
+}
+
+.artist p {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+/* Spacer to push genres row towards vertical center */
+.top-genres .spacer {
+  flex: 1;                   /* takes all available space between header and footer */
+}
+
+/* Genres list items */
+.top-genres li {
+  font-size: 1rem;
+  list-style: none;
+  font-weight: 700;
+  background: rgba(255,255,255,0.25);
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+}
+
+/* Footer */
+.share-card .footer {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  font-style: italic;
+  margin-top: auto;
+}
+
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: 1;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  transition: background 0.2s ease;
+}
+.close-btn:hover {
+  background: rgba(255,255,255,0.35);
+}
